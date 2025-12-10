@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Canva Design & Music Player</title> 
     <style>
-        /* Styling (CSS) remains the same as it is not part of the invitation text */
         body {
             font-family: Arial, sans-serif;
             display: flex;
@@ -26,35 +25,60 @@
         h1 {
             color: #00c4cc; /* Canva color */
         }
-        .canva-link {
+        /* Style untuk butang utama */
+        .primary-button {
             display: inline-block;
             margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #00c4cc;
+            padding: 12px 24px;
+            background-color: #ff3e3e; /* Warna merah untuk menarik perhatian */
             color: white;
             text-decoration: none;
             border-radius: 5px;
-            font-size: 1.1em;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: none;
             transition: background-color 0.3s;
+        }
+        .primary-button:hover {
+            background-color: #cc0000;
+        }
+        /* Style untuk pautan Canva sebenar */
+        .canva-link {
+            display: none; /* Sembunyikan pautan ini pada mulanya */
+            background-color: #00c4cc;
         }
         .canva-link:hover {
             background-color: #009999;
+        }
+        /* Teks status muzik */
+        #musicStatus {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Welcome! Click to View Your Canva Design</h1>
-        <p>Music will start playing as soon as you interact with this page.</p>
+        <h1>Welcome! View Your Canva Design</h1>
+        <p id="instructionText">
+            To start the background music, please click the button below first.
+        </p>
         
+        <button id="musicButton" class="primary-button">
+            ▶ Start Music & Reveal Link
+        </button>
+
         <a 
             id="canvaLink" 
             href="https://www.canva.com/design/DAG3xhkAhyM/vWPKDfUeSfC_RJKSXVf6bA/view" 
             target="_blank" 
-            class="canva-link"
+            class="canva-link primary-button"
         >
-            Open Canva Design Now 
+            🔗 Go to Canva Design Now
         </a>
+
+        <p id="musicStatus">Music Status: Stopped</p>
     </div>
 
     <audio id="backgroundMusic" preload="auto" loop>
@@ -64,34 +88,52 @@
 
     <script>
         const audio = document.getElementById('backgroundMusic');
+        const musicButton = document.getElementById('musicButton');
         const canvaLink = document.getElementById('canvaLink');
-
-        // --- Kawalan Autoplay/Mula Main ---
-        // Mencuba untuk bermain audio apabila dokumen siap.
-        document.addEventListener('DOMContentLoaded', () => {
-            audio.volume = 0.5; // Tetapkan kelantangan
-            audio.play().catch(error => {
-                console.log("Autoplay Failed: " + error);
-                // Jika autoplay gagal (kerana sekatan pelayar), minta pengguna untuk berinteraksi
-                document.body.addEventListener('click', function handler() {
-                    audio.play().catch(e => console.log("Failed to play after click."));
-                    document.body.removeEventListener('click', handler); // Buang listener selepas main
+        const musicStatus = document.getElementById('musicStatus');
+        const instructionText = document.getElementById('instructionText');
+        
+        // --- Langkah 1: Pengguna Klik untuk Mulakan Muzik ---
+        musicButton.addEventListener('click', () => {
+            audio.volume = 0.6; // Tetapkan kelantangan
+            
+            audio.play()
+                .then(() => {
+                    // Berjaya dimainkan: Sembunyikan butang muzik, tunjukkan pautan Canva
+                    musicButton.style.display = 'none';
+                    canvaLink.style.display = 'inline-block';
+                    
+                    // Kemas kini teks
+                    musicStatus.textContent = 'Music Status: Playing (Kilau Gurindam Jiwa)';
+                    instructionText.innerHTML = 'Music is playing! Click the blue link to go to Canva. <br> 🎶 *The music will stop automatically when you click the link.*';
+                })
+                .catch(error => {
+                    // Walaupun klik, mainan audio gagal (cth: fail tidak wujud/gagal dimuatkan)
+                    musicStatus.textContent = 'Music Status: Error playing music. Check file path.';
+                    console.error("Audio playback error:", error);
+                    
+                    // Masih menunjukkan pautan Canva walaupun muzik gagal
+                    musicButton.style.display = 'none';
+                    canvaLink.style.display = 'inline-block';
+                    instructionText.innerHTML = 'Music failed to play, but you can still click the link below.';
                 });
-            });
         });
 
-        // --- Kawalan Hentikan Lagu Apabila Keluar ---
-        // 1. Apabila pengguna mengklik pautan ke Canva
+        // --- Langkah 2: Hentikan Lagu Apabila Pergi ke Canva ---
         canvaLink.addEventListener('click', () => {
-            // Hentikan muzik
             audio.pause();
             audio.currentTime = 0; // Tetapkan semula ke permulaan
+            musicStatus.textContent = 'Music Status: Stopped (You are going to Canva)';
         });
 
-        // 2. Apabila pengguna cuba meninggalkan halaman
+        // --- Langkah 3: Hentikan Lagu Apabila Meninggalkan Halaman ---
+        // (Langkah ini kurang boleh dipercayai tetapi cuba dilakukan)
         window.addEventListener('beforeunload', () => {
-            audio.pause();
-            audio.currentTime = 0;
+             // Pastikan audio telah dimuatkan sebelum cuba menghentikannya
+            if (audio.readyState > 0) { 
+                audio.pause();
+                audio.currentTime = 0;
+            }
         });
 
     </script>
